@@ -84,7 +84,7 @@ class TestRenderEntry:
         m = Mappings.loads(MAPPINGS_TOML)
         t = txn(counterparty="Blinkit")
         assert render_entry(t, "ICICIT-S(x)", m) == (
-            "2026-06-29 Blinkit  ; key:203007126186.XX973.debit, ref:203007126186\n"
+            "2026-06-29 Blinkit  ; key:203007126186.XX973.debit, channel:upi, ref:203007126186\n"
             "    expenses:groceries  ₹165.00\n"
             "    assets:bank:icici\n"
         )
@@ -98,7 +98,7 @@ class TestRenderEntry:
         m = Mappings.loads(MAPPINGS_TOML)
         t = txn(direction="credit", counterparty="Unnat Sharma", amount=Decimal("100000.00"))
         assert render_entry(t, "ICICIT-S(x)", m) == (
-            "2026-06-29 Unnat Sharma  ; key:203007126186.XX973.credit, ref:203007126186\n"
+            "2026-06-29 Unnat Sharma  ; key:203007126186.XX973.credit, channel:upi, ref:203007126186\n"
             "    assets:bank:icici  ₹100000.00\n"
             "    income:unknown\n"
         )

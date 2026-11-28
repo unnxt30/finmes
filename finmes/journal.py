@@ -120,7 +120,7 @@ def render_entry(txn: Txn, sender: str, mappings: Mappings, location=None,
     source = mappings.source_account(txn, sender)
     target = mappings.target_account(payee, txn.direction, amount=txn.amount,
                                      currency=txn.currency, received_at=received_at)
-    tags = f"key:{dedup_key(txn)}"
+    tags = f"key:{dedup_key(txn)}, channel:{txn.channel}"
     if txn.ref:
         tags += f", ref:{txn.ref}"
     if received_at is not None:

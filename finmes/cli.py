@@ -8,6 +8,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from finmes.categories import apply_review, recategorize, review_unknowns, timestamp_index
+from finmes.channels import tag_payment_channels
 from finmes.journal import Mappings, ingest
 from finmes.messages import CHAT_DB, bank_sms
 from finmes.remote import RemoteRecapError, remote_recap
@@ -78,6 +79,11 @@ def main(argv: list[str] | None = None) -> int:
     recat.add_argument("--db", type=Path, help="optional Mac Messages database for historical receipt times")
     recat.add_argument("--apply", action="store_true", help="write the changes (default: preview only)")
 
+    channels = sub.add_parser("tag-channels", help="recover payment channels for existing entries from the raw ingest log")
+    channels.add_argument("--journal-dir", type=Path, default=Path("data/journal"))
+    channels.add_argument("--log", type=Path, default=Path("data/ingest.jsonl"))
+    channels.add_argument("--apply", action="store_true", help="write the tags (default: preview only)")
+
     args = parser.parse_args(argv)
     if args.command == "recap" and args.start > args.end:
         parser.error("recap start date must be on or before end date")
@@ -117,6 +123,12 @@ def main(argv: list[str] | None = None) -> int:
         changed, tagged = recategorize(args.journal_dir, mappings, times, apply=args.apply)
         mode = "updated" if args.apply else "would update"
         print(f"{mode}: {changed} categories, {tagged} receipt-time tags")
+        return 0
+    if args.command == "tag-channels":
+        counts = tag_payment_channels(args.journal_dir, _read_ingest_log(args.log), apply=args.apply)
+        mode = "added" if args.apply else "would add"
+        print(f"{mode}: {counts['tagged']} channel tags; {counts['already tagged']} already tagged; "
+              f"{counts['no matching alert']} without matching alerts; {counts['ambiguous']} ambiguous")
         return 0
 
     mappings = Mappings.load(args.mappings)

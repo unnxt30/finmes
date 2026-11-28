@@ -24,7 +24,8 @@ Conventions in this journal:
   nonzero balance means one leg's SMS is missing — expected until
   reconciliation, not an error.
 - The transaction description IS the payee name. Comments carry tags:
-  `ref:` (UPI reference), `key:` (internal dedup id — ignore), `lat:`/`lon:`
+  `channel:` (parsed payment method), `ref:` (transaction reference),
+  `key:` (internal dedup id — ignore), `lat:`/`lon:`
   (payment location).
 - Sign convention: expense balances are positive, income balances are negative.
   A negative total under `income:` is money earned — flip the sign when reporting.
@@ -53,6 +54,27 @@ subcategory detail.
 **Compare spending month over month**
 `hledger bal expenses -M -p "last 3 months" -2 -T -A`
 One column per month; `-T` adds a row-total column, `-A` a row-average column.
+For machine-readable category totals, use `--output-format=csv --layout=tidy`
+and keep currencies separate.
+
+**UPI expenses by month or category**
+`hledger bal '^expenses:' -M -T -b 2026-09-01 -e 2026-11-30 'tag:^channel$=^upi$' 'amt:>+0' 'not:acct:^expenses:investments?(:|$)' 'not:acct:^expenses:unknown(:|$)'`
+
+Use the dates requested and set the exclusive end to the day after the last
+included date. For uncategorized UPI debits, rerun the report with
+`'^expenses:unknown(:|$)'` as the account query and remove both account
+exclusions. Show this amount separately. Use the same channel, date and
+account filters with `hledger reg` to list the payments behind a category.
+
+The channel identifies the payment method independently of the expense
+category and funding account. Use the exact `upi` tag when the user specifies
+UPI. This reports gross expense debits and excludes recorded transfers and
+investments. Use `not:tag:^channel$` on expense debits to check for older entries
+with missing channel data. For all non-card expenses, include known channels
+other than `card` and disclose any untagged entries separately. A bank account
+register covers several payment methods, including transfers. The `ref:` tag
+holds references from multiple channels. When the user asks for a report
+through today, check the journal's last recorded date with `hledger stats`.
 
 **Income vs expenses / savings rate**
 `hledger is -M -p thisyear`

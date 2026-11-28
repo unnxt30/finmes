@@ -19,7 +19,7 @@ the journal; category suggestions only become mappings after you confirm them.
 | --- | --- |
 | iPhone SMS ingestion | Accepts authenticated JSON over HTTPS, with receipt time and optional location. |
 | Deterministic transaction parsing | Extracts supported bank SMS templates for UPI, cards, NEFT, IMPS, autopay and other transfers. Unknown formats are retained for inspection, not guessed. |
-| Double-entry journal | Stores hledger postings, masked source accounts, payees, references and optional receipt-time/GPS tags. |
+| Double-entry journal | Stores hledger postings, masked source accounts, payees, payment channels, references and optional receipt-time/GPS tags. |
 | Safe retries | Transaction keys prevent duplicate journal entries when a message is resent, replayed or recapped. Raw log records may still repeat. |
 | Account and payee mappings | Resolves source accounts from masked IDs/sender prefixes/content markers and categories from exact payee mappings. |
 | Commuting rule | Categorizes otherwise unmapped INR debits under ₹100 in the configured commute windows. |
@@ -336,6 +336,11 @@ Run these where the authoritative `data/` lives (the VPS for the current setup):
 python3 -m finmes.cli backfill path/to/corpus.tsv
 python3 -m finmes.cli replay data/ingest.jsonl
 ```
+
+To recover payment channels for older entries from their matching alerts,
+run `python3 -m finmes.cli tag-channels` for a preview. Add `--apply` to
+write the tags. Finmes leaves unmatched entries for later investigation and
+backs up the affected journals before updating them.
 
 Both skip existing transaction keys. Replays do not fix already-written category
 postings; use category review/recategorization for those. To run a CLI command
