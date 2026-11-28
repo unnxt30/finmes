@@ -24,6 +24,7 @@ the journal; category suggestions only become mappings after you confirm them.
 | Account and payee mappings | Resolves source accounts from masked IDs/sender prefixes/content markers and categories from exact payee mappings. |
 | Commuting rule | Categorizes otherwise unmapped INR debits under ₹100 in the configured commute windows. |
 | Discord finance questions | Sends authorized users' questions to Hermes, which queries hledger over a read-only journal mount. |
+| Monthly UPI spending | Answers questions such as “UPI expenses each month from September 2026 till today” directly from hledger. |
 | Category reviews | `/review` presents an unknown payee, examples and an optional AI suggestion; explicit confirmation saves it. |
 | Mappls context | Uses recorded payment-location tags to fetch nearby places, cached for 24 hours. Nearby places are unverified possibilities. |
 | OpenAI Decisions | Suggests from built-in and saved custom categories, or returns unknown. It complements Hermes through a separate direct OpenAI key. |

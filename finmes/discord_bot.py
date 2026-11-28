@@ -6,6 +6,8 @@ import asyncio
 import json
 import logging
 import os
+import subprocess
+from datetime import date
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -14,6 +16,7 @@ import discord
 from discord import app_commands
 
 from finmes.enrichment import CATEGORIES, EnrichmentError
+from finmes.reports import monthly_upi_report, monthly_upi_start
 from finmes.reviews import ReviewEngine
 
 log = logging.getLogger(__name__)
@@ -402,7 +405,17 @@ class FinanceBot(discord.Client):
         session_key = f"finmes:discord:{message.channel.id}:{message.author.id}"
         lock = self.chat_locks.setdefault(session_key, asyncio.Lock())
         async with lock, message.channel.typing():
-            answer = await asyncio.to_thread(self.hermes.answer, question, session_key)
+            today = date.today()
+            start = monthly_upi_start(question, today)
+            if start is None:
+                answer = await asyncio.to_thread(self.hermes.answer, question, session_key)
+            else:
+                try:
+                    answer = await asyncio.to_thread(
+                        monthly_upi_report, self.engine.journal_dir / "main.journal", start, today)
+                except (OSError, subprocess.SubprocessError, ValueError, KeyError):
+                    log.error("Monthly UPI journal report failed")
+                    answer = "I couldn’t read the journal for your monthly UPI report. Please try again."
         for start in range(0, len(answer), 1900):
             await message.reply(answer[start:start + 1900], mention_author=False)
 
